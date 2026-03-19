@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Current year for footer
-    document.getElementById('year').textContent = new Date().getFullYear();
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
 
     const domainInput = document.getElementById('domainInput');
     const scanBtn = document.getElementById('scanBtn');
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBar = document.getElementById('progressBar');
     
     const btnExportPdf = document.getElementById('btnExportPdf');
-    
+
     // Tab switching logic
     const tabs = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
@@ -29,13 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
             tab.classList.add('active');
             // Show corresponding content
             const contentId = tab.getAttribute('data-tab');
-            document.getElementById(contentId).classList.remove('hidden');
+            const contentEl = document.getElementById(contentId);
+            if (contentEl) contentEl.classList.remove('hidden');
         });
     });
 
     // Handle scan start
-    scanBtn.addEventListener('click', startScan);
-    domainInput.addEventListener('keypress', (e) => {
+    if (scanBtn) scanBtn.addEventListener('click', startScan);
+    if (domainInput) domainInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') startScan();
     });
 
@@ -46,16 +48,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function startScan() {
+        if (!domainInput) return;
         const targetDomain = domainInput.value.trim().toLowerCase();
         if (!targetDomain || !isValidDomain(targetDomain)) {
-            errorMsg.classList.remove('hidden');
+            if (errorMsg) errorMsg.classList.remove('hidden');
             return;
         }
         
-        errorMsg.classList.add('hidden');
-        document.querySelector('.scan-section').classList.add('hidden');
-        resultsSection.classList.add('hidden');
-        loadingSection.classList.remove('hidden');
+        if (errorMsg) errorMsg.classList.add('hidden');
+        const scanSection = document.querySelector('.scan-section');
+        if (scanSection) scanSection.classList.add('hidden');
+        if (resultsSection) resultsSection.classList.add('hidden');
+        if (loadingSection) loadingSection.classList.remove('hidden');
         
         // Simulating the multi-layered analysis steps
         const steps = [
@@ -71,26 +75,26 @@ document.addEventListener('DOMContentLoaded', () => {
             "[+] Analysis complete."
         ];
 
-        loaderTextList.innerHTML = '';
-        progressBar.style.width = '0%';
+        if (loaderTextList) loaderTextList.innerHTML = '';
+        if (progressBar) progressBar.style.width = '0%';
 
         for (let i = 0; i < steps.length; i++) {
             await simulateDelay(600 + Math.random() * 800);
-            
+            if (!loaderTextList) continue;
             const li = document.createElement('li');
             li.textContent = steps[i];
             
             // Highlight specific lines
-            if(steps[i].includes("[+]")) li.style.color = "var(--success)";
-            if(steps[i].includes("locked")) li.style.color = "var(--accent)";
+            if(steps[i].includes("[+]") && li.style) li.style.color = "var(--success)";
+            if(steps[i].includes("locked") && li.style) li.style.color = "var(--accent)";
             
             loaderTextList.appendChild(li);
             
             // Scroll to bottom
             const ulElement = loaderTextList.parentElement;
-            ulElement.scrollTop = ulElement.scrollHeight;
+            if (ulElement) ulElement.scrollTop = ulElement.scrollHeight;
             
-            progressBar.style.width = `${((i + 1) / steps.length) * 100}%`;
+            if (progressBar) progressBar.style.width = `${((i + 1) / steps.length) * 100}%`;
         }
 
         await simulateDelay(500);
@@ -102,21 +106,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showResults(domain) {
-        loadingSection.classList.add('hidden');
-        resultsSection.classList.remove('hidden');
+        if (loadingSection) loadingSection.classList.add('hidden');
+        if (resultsSection) resultsSection.classList.remove('hidden');
         
         // Populate header
-        document.getElementById('targetDomainDisplay').textContent = domain;
+        const targetEl = document.getElementById('targetDomainDisplay');
+        if (targetEl) targetEl.textContent = domain;
         const now = new Date();
-        document.getElementById('scanDateDisplay').textContent = `Assessed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
+        const dateEl = document.getElementById('scanDateDisplay');
+        if (dateEl) dateEl.textContent = `Assessed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
 
         // Generate synthetic mock data based on domain
         const mockData = generateMockData(domain);
         
         // Update stats
-        document.getElementById('statSubdomains').textContent = mockData.subdomains.length;
-        document.getElementById('statEmailRisks').textContent = mockData.emailRiskCount;
-        document.getElementById('statExposures').textContent = mockData.exposures.length;
+        const statSub = document.getElementById('statSubdomains');
+        const statEmail = document.getElementById('statEmailRisks');
+        const statExp = document.getElementById('statExposures');
+        if (statSub) statSub.textContent = mockData.subdomains.length;
+        if (statEmail) statEmail.textContent = mockData.emailRiskCount;
+        if (statExp) statExp.textContent = mockData.exposures.length;
         
         // Populate tables and cards
         populateSubdomains(mockData.subdomains);
@@ -166,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateSubdomains(subdomains) {
         const tbody = document.querySelector('#subdomainTable tbody');
+        if (!tbody) return;
         tbody.innerHTML = '';
         
         subdomains.forEach(sub => {
@@ -188,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateEmailSecurity(emailSec) {
         const container = document.getElementById('emailSecurityCards');
+        if (!container) return;
         container.innerHTML = '';
 
         const records = [
@@ -218,6 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateExposures(exposures) {
         const tbody = document.querySelector('#exposureTable tbody');
+        if (!tbody) return;
         tbody.innerHTML = '';
         
         if (exposures.length === 0) {
@@ -249,48 +261,52 @@ document.addEventListener('DOMContentLoaded', () => {
              .replace(/&/g, "&amp;")
              .replace(/</g, "&lt;")
              .replace(/>/g, "&gt;")
-             .replace(/"/g, "&quot;")
+             .replace(/\"/g, "&quot;")
              .replace(/'/g, "&#039;");
     }
 
     // PDF Export functionality utilizing html2pdf
-    btnExportPdf.addEventListener('click', () => {
-        // Force all tabs to display logic for print context handled by CSS.
-        // Wait, html2pdf requires standard display rules. We will temporarily remove 'hidden' class 
-        // from all tab-content blocks right before converting, then restore them.
-        
-        const element = document.getElementById('report-container');
-        
-        // Prepare DOM for PDF
-        const tabContents = document.querySelectorAll('.tab-content');
-        tabContents.forEach(c => c.classList.remove('hidden'));
-        
-        // Hide UI buttons 
-        document.querySelectorAll('.hide-on-print').forEach(el => el.classList.add('hidden'));
-
-        // Options for PDF
-        const filename = `Security_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
-        const opt = {
-            margin:       10,
-            filename:     filename,
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        // Generate PDF
-        html2pdf().set(opt).from(element).save().then(() => {
-            // Restore UI state
-            document.querySelectorAll('.hide-on-print').forEach(el => el.classList.remove('hidden'));
+    if (btnExportPdf) {
+        btnExportPdf.addEventListener('click', () => {
+            // Force all tabs to display logic for print context handled by CSS.
+            // Wait, html2pdf requires standard display rules. We will temporarily remove 'hidden' class 
+            // from all tab-content blocks right before converting, then restore them.
             
-            // Restore tab visibility states 
-            // the active tab should remain active
-            const activeTabId = document.querySelector('.tab-btn.active').getAttribute('data-tab');
-            tabContents.forEach(c => {
-                if(c.id !== activeTabId) {
-                    c.classList.add('hidden');
-                }
+            const element = document.getElementById('report-container');
+            if (!element) return;
+            
+            // Prepare DOM for PDF
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(c => c.classList.remove('hidden'));
+            
+            // Hide UI buttons 
+            document.querySelectorAll('.hide-on-print').forEach(el => el.classList.add('hidden'));
+
+            // Options for PDF
+            const filename = `Security_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
+            const opt = {
+                margin:       10,
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Generate PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore UI state
+                document.querySelectorAll('.hide-on-print').forEach(el => el.classList.remove('hidden'));
+                
+                // Restore tab visibility states 
+                // the active tab should remain active
+                const activeTab = document.querySelector('.tab-btn.active');
+                const activeTabId = activeTab ? activeTab.getAttribute('data-tab') : null;
+                tabContents.forEach(c => {
+                    if (activeTabId && c.id !== activeTabId) {
+                        c.classList.add('hidden');
+                    }
+                });
             });
         });
-    });
+    }
 });
